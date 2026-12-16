@@ -185,20 +185,6 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 
 
-// Contact form reset after submission (only on kontakt page)
-document.addEventListener("DOMContentLoaded", function() {
-  var contactForm = document.getElementById("contact");
-  if (!contactForm) return;
-
-  if (sessionStorage.getItem("formSubmitted")) {
-    contactForm.reset();
-    sessionStorage.removeItem("formSubmitted");
-  }
-
-  contactForm.addEventListener("submit", function(event) {
-    event.preventDefault();
-    contactForm.submit();
-    sessionStorage.setItem("formSubmitted", true);
-  });
-});
+// The contact form is handled in facelift.js (initSendForms): it sends in
+// place and keeps the button's state honest, so nothing to do here.
 

@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kontakt - Ideal Clinic</title>
+    <!-- Reveals only hide content once JS is known to be running (facelift.css). -->
+    <script>document.documentElement.classList.add('js')</script>
     <link rel="icon" type="image/png" href="./images/2025logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,27 +33,6 @@
 
     <div id="site-header"></div>
 
-    <section class="opening-hours-banner">
-      <div class="container">
-        <div class="hours-wrapper" data-reveal>
-          <div class="hours-title">
-            <i class="bi bi-clock"></i>
-            <span>Öppettider</span>
-          </div>
-          <div class="hours-list">
-            <div class="hours-item">
-              <span class="day">Måndag - Fredag</span>
-              <span class="time">10:00 – 19:00</span>
-            </div>
-            <div class="hours-item weekend">
-              <span class="day">Helg</span>
-              <span class="time">Varierande</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <div id="site-toast"
          data-toast-tone="sky"
          data-toast-icon="bi-envelope"
@@ -60,64 +41,79 @@
          data-toast-link="mailto:info@idealclinic.se"
          data-toast-link-label="info@idealclinic.se"></div>
 
-    <div class="image-wrapper">
-      <img src="./images/sunasfixar.jpg" alt="Description of image">
+    <!-- .ic-stageable: steps back while someone is writing in the form -->
+    <div class="image-wrapper ic-stageable">
+      <img src="./images/sunasfixar.jpg" alt="">
     </div>
 
-    <div id="site-linkbar"></div>
+    <div id="site-linkbar" class="ic-stageable"></div>
 
-    <div id="KontaktRubrik">
-      <h2>Kontakt</h2>
-    </div>
+    <main class="ic-section ic-contact">
+      <div class="ic-shell">
+        <div class="ic-head ic-stageable" data-reveal="mask">
+          <span class="ic-eyebrow">Kontakt</span>
+          <h1 class="ic-title">Kontakta <em>oss</em></h1>
+          <p class="ic-lede">Skriv till oss så svarar vi inom 48 timmar. Har du bråttom når du oss på telefon under öppettiderna.</p>
+          <div class="ic-rule"></div>
+        </div>
 
-    <section id="Info-Bot">
-      <div class="container text-center">
-        <div class="row">
-          <div class="col-lg-4 col-md-6 col-sm-12">
-            <div class="container">
-              <form id="contact" action="https://formspree.io/f/xbjvrqwn" method="POST">
-                <h3>Kontaktforumlär</h3>
-                <h4>Skriv idag, få svar inom 48 timmar!</h4>
-                <fieldset>
-                  <input name="name" placeholder="Namn" type="text" tabindex="1" required autofocus autocomplete="off">
-                </fieldset>
-                <fieldset>
-                  <input name="_replyto" placeholder="Email" type="email" tabindex="2" required autocomplete="off">
-                </fieldset>
-                <fieldset>
-                  <input name="phone" placeholder="Telefon" type="tel" tabindex="3" required autocomplete="off">
-                </fieldset>
-                <fieldset>
-                  <textarea name="message" placeholder="Skriv ditt meddelande..." tabindex="5" required autocomplete="off"></textarea>
-                </fieldset>
-                <button type="submit" id="contact-submit">Skicka</button>
-              </form>
+        <div class="ic-contact-grid">
+          <!-- The task the page exists for. Without JS it is a plain POST to
+               Formspree; facelift.js upgrades it to send in place. -->
+          <form id="contact-form" class="ic-form" action="https://formspree.io/f/xbjvrqwn" method="POST"
+                data-send-form data-reveal="pop">
+            <div class="ic-form-head">
+              <h2 class="ic-form-title">Kontaktformulär</h2>
+              <p class="ic-form-sub">Skriv idag, få svar inom 48 timmar.</p>
             </div>
-          </div>
 
-          <div class="col-lg-4 col-md-6 col-sm-12" id="gogoCol">
-            <h5 class="text-center">PLATS:</h5>
-            <div id="site-map"></div>
-          </div>
+            <label class="ic-field">
+              <span class="ic-field-label">Namn</span>
+              <input name="name" type="text" required autocomplete="name" placeholder="För- och efternamn">
+            </label>
+            <label class="ic-field">
+              <span class="ic-field-label">E-post</span>
+              <input name="_replyto" type="email" required autocomplete="email" inputmode="email" placeholder="namn@exempel.se">
+            </label>
+            <label class="ic-field">
+              <span class="ic-field-label">Telefon</span>
+              <input name="phone" type="tel" required autocomplete="tel" placeholder="070-123 45 67">
+            </label>
+            <label class="ic-field">
+              <span class="ic-field-label">Meddelande</span>
+              <textarea name="message" required rows="5" placeholder="Vad vill du fråga oss om?"></textarea>
+            </label>
 
-          <div class="col-lg-4 col-md-6 col-sm-12" id="infocol">
-            <h5 class="text-center">KONTAKT INFO:</h5>
-            <div id="site-contact" data-contact-variant="kontakt"></div>
-            <h5 class="text-center mt-4">ÖPPETTIDER:</h5>
-            <ul class="list-group">
-              <li class="list-group-item">Måndag: 10:00–19:00</li>
-              <li class="list-group-item">Tisdag: 10:00–19:00</li>
-              <li class="list-group-item">Onsdag: 10:00–19:00</li>
-              <li class="list-group-item">Torsdag: 10:00–19:00</li>
-              <li class="list-group-item">Fredag: 10:00–19:00</li>
-              <li class="list-group-item">Helg: Varierande</li>
-            </ul>
-          </div>
+            <button type="submit" class="ic-btn ic-btn--block" id="contact-submit">Skicka meddelande</button>
+            <p class="ic-form-note" data-send-note aria-live="polite"></p>
+          </form>
+
+          <aside class="ic-contact-aside ic-stageable">
+            <div class="ic-card" data-reveal="pop">
+              <h2 class="ic-card-title">Kliniker &amp; kontakt</h2>
+              <div id="site-contact" data-contact-variant="kontakt"></div>
+              <ul class="ic-contact-list ic-contact-list--hours">
+                <li>
+                  <i class="bi bi-clock" aria-hidden="true"></i>
+                  <div>
+                    <span class="ic-contact-label">Öppettider</span>
+                    <span>Måndag–fredag 10:00–19:00</span>
+                    <span class="ic-contact-muted">Helg: varierande</span>
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <div class="ic-card" data-reveal="pop">
+              <h2 class="ic-card-title">Hitta hit</h2>
+              <div id="site-map"></div>
+            </div>
+          </aside>
         </div>
       </div>
-    </section>
+    </main>
 
-    <div id="site-footer"></div>
+    <div id="site-footer" class="ic-stageable"></div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
 

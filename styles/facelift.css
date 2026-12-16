@@ -50,17 +50,89 @@
   /* motion — identical curve/duration to the Ideal Hair build */
   --ic-ease:        cubic-bezier(.25,.46,.45,.94);
   --ic-dur:         .8s;
+  /* the one overshoot, for things that land or spring back */
+  --ic-spring:      cubic-bezier(.34,1.56,.64,1);
+  /* How long a thing moves follows how often it is used: what is touched all
+     the time barely moves, what answers a click is done well inside 400 ms,
+     what happens once may take its time. Reach for a token, not a number. */
+  --ic-t-often:     .14s;
+  --ic-t-answer:    .28s;
+  --ic-t-once:      .6s;
+
+  /* verdict colours for the send button; both hold 4.5:1 under white text */
+  --ic-ok:          #3E6B46;
+  --ic-bad:         #9E3B47;
 }
 
 /* ── Motion primitives ─────────────────────────────────────────────────── */
-[data-reveal] {
+/* Hidden only once JS is known to be running (each page sets html.js in its
+   <head>): an animation must never be the reason content cannot be read.
+   :where() keeps the specificity of the old bare [data-reveal] rule, so the
+   cards' own hover transitions still win over it as they did before. */
+:where(html.js) [data-reveal] {
   opacity: 0;
   transform: translateY(40px);
   transition:
     opacity   var(--ic-dur) var(--ic-ease) var(--reveal-delay, 0s),
     transform var(--ic-dur) var(--ic-ease) var(--reveal-delay, 0s);
 }
-[data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+:where(html.js) [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+/* Uncover, don't just fade: data-reveal="mask" draws a mask off a block of
+   text as it rises the last few pixels; data-reveal="pop" does the same for a
+   card with a small spring. Both run as keyframes, not transitions, so the
+   element's transitions stay free for hover and focus. `backwards` only:
+   once it has run, nothing is left clipping shadows or focus rings. */
+:where(html.js) [data-reveal="mask"],
+:where(html.js) [data-reveal="pop"] { transform: none; }
+:where(html.js) [data-reveal="mask"].is-visible {
+  animation: ic-unmask var(--ic-t-once) var(--ic-ease) var(--reveal-delay, 0s) backwards;
+}
+:where(html.js) [data-reveal="pop"].is-visible {
+  animation: ic-unmask-pop var(--ic-t-once) var(--ic-ease) var(--reveal-delay, 0s) backwards;
+}
+/* the mask is cut wider than the box so the soft card shadow comes with it */
+@keyframes ic-unmask {
+  from { opacity: 0; clip-path: inset(-24px -40px 100% -40px); transform: translateY(16px); }
+  30%  { opacity: 1; }
+  to   { opacity: 1; clip-path: inset(-24px -40px -56px -40px); transform: none; }
+}
+@keyframes ic-unmask-pop {
+  from { opacity: 0; scale: .96; clip-path: inset(-24px -40px 100% -40px); animation-timing-function: var(--ic-spring); }
+  to   { opacity: 1; scale: 1;   clip-path: inset(-24px -40px -56px -40px); }
+}
+
+/* ── Buttons: press feedback on the often-used timing ──────────────────── */
+.ic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  /* the one thing a page asks for gets the biggest target on it */
+  min-height: 56px;
+  padding: .95rem 1.75rem;
+  border: 0;
+  border-radius: var(--ic-radius-sm);
+  background: var(--ic-navy);
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+  font-size: .8rem;
+  font-weight: 500;
+  letter-spacing: .14em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(44,58,75,.18);
+  transition: background-color var(--ic-t-often) var(--ic-ease),
+              box-shadow       var(--ic-t-often) var(--ic-ease),
+              transform        var(--ic-t-often) var(--ic-ease);
+}
+.ic-btn:hover { background: var(--ic-navy-soft); color: #fff; box-shadow: 0 10px 24px rgba(44,58,75,.26); }
+/* the hit is felt: pressed in, shadow collapsing under it */
+.ic-btn:active { transform: translateY(1px) scale(.985); box-shadow: 0 2px 6px rgba(44,58,75,.2); }
+.ic-btn:focus-visible { outline: 2px solid var(--ic-navy); outline-offset: 3px; }
+.ic-btn--block { width: 100%; }
 
 /* ── Header — same shape as idealhair.se ──────────────────────────────── */
 /* legacy declares `transition: all .3s`; we need the geometry in there too so
@@ -418,13 +490,21 @@ body header:not(.ic-header--overlay).ic-scrolled {
 .ic-rating-link:hover { border-bottom-color: var(--ic-navy); }
 
 .ic-carousel { position: relative; }
-.ic-viewport { overflow: hidden; }
+/* pan-y: up and down stays the page scrolling, sideways belongs to the track */
+.ic-viewport { overflow: hidden; touch-action: pan-y; }
 .ic-track {
   display: flex;
   gap: 1.5rem;
+  /* autoplay glides; nobody is waiting on it */
   transition: transform .62s var(--ic-ease);
   will-change: transform;
 }
+/* a press or a swipe is answered inside 400 ms */
+.ic-track.is-answering { transition-duration: .36s; }
+/* under the finger it follows at once… */
+.ic-track.is-dragging  { transition: none; }
+/* …and pulled past either end, it springs back */
+.ic-track.is-springing { transition: transform .42s var(--ic-spring); }
 .ic-review {
   flex: 0 0 calc((100% - 3rem) / 3);
   background: var(--ic-bg);
@@ -479,10 +559,11 @@ body header:not(.ic-header--overlay).ic-scrolled {
   background: var(--ic-bg);
   color: var(--ic-navy);
   cursor: pointer;
-  transition: background-color .3s var(--ic-ease), color .3s var(--ic-ease),
-              border-color .3s var(--ic-ease), transform .3s var(--ic-ease);
+  transition: background-color var(--ic-t-often) var(--ic-ease), color var(--ic-t-often) var(--ic-ease),
+              border-color var(--ic-t-often) var(--ic-ease), transform var(--ic-t-often) var(--ic-ease);
 }
 .ic-arrow:hover:not(:disabled) { background: var(--ic-navy); color: #fff; border-color: var(--ic-navy); transform: translateY(-1px); }
+.ic-arrow:active:not(:disabled) { transform: scale(.94); }
 .ic-arrow:disabled { opacity: .3; cursor: default; }
 .ic-arrow i { color: inherit; }
 .ic-dots { display: flex; gap: .55rem; }
@@ -492,7 +573,7 @@ body header:not(.ic-header--overlay).ic-scrolled {
   border-radius: 50%;
   background: var(--ic-line);
   cursor: pointer;
-  transition: background-color .3s var(--ic-ease), width .3s var(--ic-ease);
+  transition: background-color var(--ic-t-answer) var(--ic-ease), width var(--ic-t-answer) var(--ic-ease);
 }
 .ic-dot.is-active { background: var(--ic-navy); width: 22px; border-radius: var(--ic-radius-pill); }
 
@@ -548,18 +629,102 @@ body header:not(.ic-header--overlay).ic-scrolled {
 }
 #footerDiv .idealPic:hover, #footerDiv .certPic:hover { filter: grayscale(0); opacity: 1; }
 
-/* ── Team + testimonial cards (om oss) ─────────────────────────────────── */
-.team-section .team-card,
-.testimonials-section .testimonial-card {
-  border-radius: var(--ic-radius);
+/* ── Team (om oss) ─────────────────────────────────────────────────────── */
+/* the bar is fixed, so the first section starts below it */
+.ic-team { padding-top: calc(76px + clamp(3rem, 6vw, 5rem)); }
+
+/* The card holds no link of its own, so it no longer lifts on hover: a lift
+   promises a click, and it moved the booking buttons under the pointer. */
+.ic-person {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  max-width: 1020px;
+  margin-inline: auto;
+  background: var(--ic-bg);
   border: 1px solid var(--ic-line);
+  border-radius: var(--ic-radius);
   box-shadow: var(--ic-shadow);
-  transition: transform .45s var(--ic-ease), box-shadow .45s var(--ic-ease);
+  overflow: hidden;
 }
-.team-section .team-card:hover,
-.testimonials-section .testimonial-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--ic-shadow-lift);
+.ic-person-photo { position: relative; min-height: 460px; background: var(--ic-bg-tint); }
+.ic-person-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.ic-person-body {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(2rem, 4vw, 3.25rem);
+}
+.ic-person-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(2rem, 3.4vw, 2.6rem);
+  line-height: 1.1;
+  color: var(--ic-text);
+  margin: 0;
+}
+.ic-person-role {
+  margin: .55rem 0 0;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--ic-text-faint);
+}
+.ic-person-text {
+  margin: 1.4rem 0 0;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--ic-text-muted);
+  max-width: 52ch;
+}
+.ic-person-creds {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+.ic-person-creds li {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem .9rem;
+  border: 1px solid var(--ic-line);
+  border-radius: var(--ic-radius-pill);
+  font-size: .82rem;
+  font-weight: 500;
+  color: var(--ic-text);
+}
+.ic-person-creds i { color: var(--ic-navy); }
+.ic-person-cta {
+  margin-top: auto;
+  padding-top: 2rem;
+}
+.ic-person-cta-label {
+  margin: 0 0 .8rem;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ic-text-faint);
+}
+.ic-person-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+
+@media (max-width: 860px) {
+  .ic-person { grid-template-columns: 1fr; max-width: 560px; }
+  .ic-person-photo { min-height: 0; aspect-ratio: 4 / 4.2; }
+}
+/* on a phone the two routes stack: full-width targets under the thumb, and
+   "STOCKHOLM" at its tracking no longer pushes past the card edge */
+@media (max-width: 520px) {
+  .ic-person-cta-row { grid-template-columns: 1fr; }
 }
 
 /* ── Footer ────────────────────────────────────────────────────────────── */
@@ -631,17 +796,41 @@ body.ic-menu-open header.ic-header--overlay.ic-scrolled .logo-sub { color: rgba(
   letter-spacing: .12em;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color .3s var(--ic-ease), color .3s var(--ic-ease),
-              border-color .3s var(--ic-ease);
+  transition: background-color var(--ic-t-often) var(--ic-ease), color var(--ic-t-often) var(--ic-ease),
+              border-color var(--ic-t-often) var(--ic-ease), transform var(--ic-t-often) var(--ic-ease);
 }
 .ic-map-tab:hover { color: var(--ic-text); border-color: var(--ic-text-faint); }
+.ic-map-tab:active { transform: scale(.96); }
 .ic-map-tab.is-active {
   background: var(--ic-navy);
   border-color: var(--ic-navy);
   color: #fff;
 }
-.ic-map .map-wrapper { border-radius: var(--ic-radius-sm); }
-.ic-map .map-wrapper iframe { border: 0; display: block; }
+.ic-map .map-wrapper { position: relative; border-radius: var(--ic-radius-sm); overflow: hidden; }
+.ic-map .map-wrapper iframe {
+  border: 0;
+  display: block;
+  transition: opacity var(--ic-t-answer) var(--ic-ease), filter var(--ic-t-answer) var(--ic-ease);
+}
+/* The tab answers at once; the new map takes what Google takes. Until it has
+   loaded the old one steps back and says so, instead of looking unchanged. */
+.ic-map .map-wrapper::after {
+  content: "Hämtar karta…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--ic-text);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ic-t-answer) var(--ic-ease);
+}
+.ic-map.is-loading .map-wrapper iframe { opacity: .3; filter: blur(3px) grayscale(.4); }
+.ic-map.is-loading .map-wrapper::after { opacity: 1; }
 
 /* ── Contact list: two clinics ────────────────────────────────────────── */
 .info-card .info-list li strong { display: block; }
@@ -682,6 +871,8 @@ body.ic-menu-open header.ic-header--overlay.ic-scrolled .logo-sub { color: rgba(
   gap: .95rem;
   align-items: flex-start;
   max-width: none;
+  /* Bootstrap fixes .toast at 350px, wider than the wrap on a 360px phone */
+  width: 100%;
   padding: 1.1rem 1.15rem 1.15rem;
   background: var(--ic-bg);
   border: 1px solid var(--ic-line);
@@ -951,14 +1142,242 @@ body.ic-menu-open header.ic-header--overlay.ic-scrolled .logo-sub { color: rgba(
   body.ic-menu-open .ic-cookie-btn-wrap { display: none; }
 }
 
+/* ── Kontakt page ──────────────────────────────────────────────────────── */
+.ic-contact { padding-top: clamp(3rem, 6vw, 4.5rem); }
+.ic-contact .ic-head { margin-bottom: clamp(2.25rem, 4vw, 3.25rem); }
+.ic-contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: clamp(1.5rem, 3vw, 2.5rem);
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .ic-contact-grid { grid-template-columns: 1fr; }
+}
+
+.ic-form,
+.ic-card {
+  background: var(--ic-bg);
+  border: 1px solid var(--ic-line);
+  border-radius: var(--ic-radius);
+  box-shadow: var(--ic-shadow);
+}
+.ic-form {
+  padding: clamp(1.6rem, 4vw, 2.75rem);
+  transition: border-color var(--ic-t-answer) var(--ic-ease), box-shadow var(--ic-t-answer) var(--ic-ease);
+}
+.ic-form-head { margin-bottom: 1.75rem; }
+.ic-form-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 2.6vw, 2rem);
+  line-height: 1.2;
+  color: var(--ic-text);
+  margin: 0;
+}
+.ic-form-sub { margin: .45rem 0 0; font-size: .95rem; color: var(--ic-text-muted); }
+
+.ic-field { display: block; margin: 0 0 1.1rem; transition: opacity var(--ic-t-answer) var(--ic-ease); }
+.ic-field-label {
+  display: block;
+  margin-bottom: .45rem;
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ic-text);
+}
+.ic-field input,
+.ic-field textarea {
+  display: block;
+  width: 100%;
+  padding: .9rem 1rem;
+  font: inherit;
+  font-size: 1rem; /* 16px: iOS does not zoom into the field */
+  color: var(--ic-text);
+  background: var(--ic-bg-tint);
+  border: 1px solid var(--ic-line);
+  border-radius: var(--ic-radius-sm);
+  transition: border-color var(--ic-t-often) var(--ic-ease),
+              background-color var(--ic-t-often) var(--ic-ease),
+              box-shadow var(--ic-t-often) var(--ic-ease);
+}
+.ic-field textarea { min-height: 140px; resize: vertical; }
+.ic-field input::placeholder,
+.ic-field textarea::placeholder { color: var(--ic-text-faint); }
+.ic-field input:hover,
+.ic-field textarea:hover { border-color: #D3D8E0; }
+.ic-field input:focus,
+.ic-field textarea:focus {
+  outline: none;
+  background: var(--ic-bg);
+  border-color: var(--ic-navy);
+  box-shadow: 0 0 0 3px rgba(44,58,75,.12);
+}
+/* only after the person has had a go at the field, never on arrival */
+.ic-field input:user-invalid,
+.ic-field textarea:user-invalid { border-color: var(--ic-bad); }
+
+/* Send button: idle → sending → sent | failed on its own face. The four
+   faces share one grid cell so the button never changes size, and they hand
+   over through a blur rather than a cut. */
+.ic-send { position: relative; display: grid; place-items: center; }
+.ic-send-face {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  opacity: 0;
+  filter: blur(6px);
+  scale: .9;
+  transition: opacity .22s var(--ic-ease), filter .22s var(--ic-ease), scale .22s var(--ic-ease);
+}
+.ic-send[data-state="idle"]    [data-face="idle"],
+.ic-send[data-state="sending"] [data-face="sending"],
+.ic-send[data-state="sent"]    [data-face="sent"],
+.ic-send[data-state="failed"]  [data-face="failed"] { opacity: 1; filter: none; scale: 1; }
+
+/* sending: held down, the way it was pressed, until the answer comes */
+.ic-send[data-state="sending"] {
+  transform: translateY(1px);
+  box-shadow: 0 2px 6px rgba(44,58,75,.2);
+  cursor: progress;
+}
+.ic-send-spin {
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: ic-spin .7s linear infinite;
+}
+@keyframes ic-spin { to { transform: rotate(360deg); } }
+
+/* sent: the button turns, the tick is drawn, and a ring leaves it */
+.ic-send[data-state="sent"],
+.ic-send[data-state="sent"]:hover { background: var(--ic-ok); animation: ic-sent-bump .45s var(--ic-ease); }
+.ic-send::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.ic-send[data-state="sent"]::after { animation: ic-sent-ring .9s var(--ic-ease) 2; }
+@keyframes ic-sent-bump { 40% { scale: 1.03; } }
+@keyframes ic-sent-ring {
+  from { box-shadow: 0 0 0 0 rgba(62,107,70,.6); }
+  to   { box-shadow: 0 0 0 18px rgba(62,107,70,0); }
+}
+.ic-send-tick path { stroke-dasharray: 22; stroke-dashoffset: 22; }
+.ic-send[data-state="sent"] .ic-send-tick path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset .35s var(--ic-ease) .12s;
+}
+
+/* not sent: it says so, and shakes its head once */
+.ic-send[data-state="failed"],
+.ic-send[data-state="failed"]:hover { background: var(--ic-bad); animation: ic-shake .4s var(--ic-ease); }
+@keyframes ic-shake {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-6px); }
+  75%      { transform: translateX(6px); }
+}
+
+/* while it is on its way the fields step back and the button has the stage */
+.ic-form.is-sending .ic-field { opacity: .45; pointer-events: none; }
+
+.ic-form-note {
+  min-height: 1.5em;
+  margin: .9rem 0 0;
+  font-size: .9rem;
+  line-height: 1.55;
+  text-align: center;
+  color: var(--ic-text-muted);
+}
+.ic-form-note:not(:empty) { animation: ic-focus-in var(--ic-t-answer) var(--ic-ease); }
+.ic-form-note.is-ok  { color: var(--ic-ok); }
+.ic-form-note.is-bad { color: var(--ic-bad); }
+.ic-form-note a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+@keyframes ic-focus-in { from { opacity: 0; filter: blur(4px); } }
+
+/* The stage: while someone is writing, everything else steps back and the
+   form is outlined. Pointing at a dimmed block brings it back, so a phone
+   number can still be read mid-message. */
+.ic-stageable { transition: opacity var(--ic-t-answer) var(--ic-ease); }
+body.ic-staged .ic-stageable { opacity: .35; }
+body.ic-staged .ic-stageable:hover { opacity: 1; }
+body.ic-staged .ic-form {
+  border-color: var(--ic-navy);
+  box-shadow: var(--ic-shadow-lift), 0 0 0 1px var(--ic-navy);
+}
+.ic-toast-wrap { transition: opacity var(--ic-t-answer) var(--ic-ease); }
+body.ic-staged .ic-toast-wrap { opacity: 0; pointer-events: none; }
+
+.ic-contact-aside { display: grid; gap: clamp(1.5rem, 3vw, 2.5rem); }
+.ic-card { padding: clamp(1.5rem, 3vw, 2rem); }
+.ic-card-title {
+  margin: 0 0 1.25rem;
+  font-family: inherit;
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--ic-text-faint);
+}
+.ic-contact-list { list-style: none; margin: 0; padding: 0; }
+.ic-contact-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: .9rem;
+  padding: .95rem 0;
+  border-top: 1px solid var(--ic-line-soft);
+}
+.ic-contact-list li:first-child { border-top: 0; padding-top: 0; }
+.ic-contact-list--hours li:first-child { border-top: 1px solid var(--ic-line-soft); padding-top: .95rem; }
+.ic-contact-list li:last-child { padding-bottom: 0; }
+#site-contact .ic-contact-list li:last-child { padding-bottom: .95rem; }
+.ic-contact-list > li > i { color: var(--ic-navy); font-size: 1rem; line-height: 1.5; }
+.ic-contact-list div { display: flex; flex-direction: column; gap: .1rem; min-width: 0; color: var(--ic-text); }
+.ic-contact-label {
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--ic-text-faint);
+}
+.ic-contact-list a:not(.ic-address-link) {
+  align-self: flex-start;
+  color: var(--ic-text);
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+  transition: color var(--ic-t-often) var(--ic-ease), border-color var(--ic-t-often) var(--ic-ease);
+}
+.ic-contact-list a:not(.ic-address-link):hover { color: var(--ic-navy); border-bottom-color: currentColor; }
+.ic-contact-list .ic-address-link { align-self: flex-start; overflow-wrap: anywhere; }
+.ic-contact-muted { font-size: .9rem; color: var(--ic-text-muted); }
+.ic-contact .ic-map .map-wrapper { height: 280px; margin-top: 1rem; }
+
 /* ── Reduced motion ────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] { opacity: 1; transform: none; transition: none; }
-  .ic-track { transition: none; }
+  [data-reveal] { opacity: 1; transform: none; transition: none; animation: none !important; }
+  .ic-track,
+  .ic-track.is-answering,
+  .ic-track.is-springing { transition: none; }
   .treatments-section .treatment-card,
   .team-section .team-card,
   .testimonials-section .testimonial-card { transition: none; }
   .ic-toast { animation: none; }
   header .nav-links > li,
   header .nav-links.show-navlinks > li { opacity: 1; transform: none; animation: none; }
+  /* state still changes, it just doesn't travel */
+  .ic-send,
+  .ic-send::after,
+  .ic-form-note { animation: none !important; }
+  .ic-send-face,
+  .ic-send-tick path,
+  .ic-stageable,
+  .ic-map .map-wrapper iframe,
+  .ic-map .map-wrapper::after { transition: none !important; }
+  .ic-send-spin { animation-duration: 1.6s; }
 }

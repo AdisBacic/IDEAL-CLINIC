@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sv">
   <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Om oss - Ideal Clinic</title>
+    <!-- Reveals only hide content once JS is known to be running (facelift.css). -->
+    <script>document.documentElement.classList.add('js')</script>
     <link rel="icon" type="image/png" href="./images/2025logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -40,61 +42,41 @@
            data-toast-link="https://www.instagram.com/idealclinic.se/"
            data-toast-link-label="Följ på Instagram"></div>
 
-      <!-- Team Section -->
-      <section class="team-section">
-        <div class="container">
-          <div class="section-header">
-            <h2 class="section-title">Vårt team</h2>
-            <p class="section-subtitle">Möt våra legitimerade specialister som skapar naturliga resultat</p>
+      <!-- Team -->
+      <section class="ic-section ic-section--tint ic-team">
+        <div class="ic-shell">
+          <div class="ic-head" data-reveal="mask">
+            <span class="ic-eyebrow">Om oss</span>
+            <h1 class="ic-title">Vårt <em>team</em></h1>
+            <p class="ic-lede">Möt vår legitimerade sjuksköterska som skapar naturliga resultat.</p>
+            <div class="ic-rule"></div>
           </div>
 
-          <div class="team-grid" data-reveal-group="0.1">
-            <div class="team-card" data-reveal>
-              <div class="team-image">
-                <img src="images/elias_ny_omoss.jpeg" alt="Elias - Legitimerad Sjuksköterska">
-              </div>
-              <div class="team-info">
-                <h3 class="team-name">Elias</h3>
-                <p class="team-title">Legitimerad Sjuksköterska</p>
-                <p class="team-description">
-                  Expert inom estetiska injektionsbehandlingar med års erfarenhet. Specialiserad på att leverera naturliga resultat med Botox och fillers som förstärker din naturliga skönhet.
-                </p>
-                <div class="team-credentials">
-                  <div class="credential">
-                    <i class="bi bi-award"></i>
-                    <span>Legitimerad sjuksköterska</span>
-                  </div>
-                  <div class="credential">
-                    <i class="bi bi-star"></i>
-                    <span>5+ års expertis</span>
-                  </div>
+          <!-- One person, so one wide card instead of a half-empty grid. It
+               ends in the page's one action, in the same words as the header. -->
+          <article class="ic-person" data-reveal="pop">
+            <div class="ic-person-photo">
+              <img src="images/elias_ny_omoss.jpeg" alt="Elias, legitimerad sjuksköterska på Ideal Clinic">
+            </div>
+            <div class="ic-person-body">
+              <h2 class="ic-person-name">Elias</h2>
+              <p class="ic-person-role">Legitimerad sjuksköterska</p>
+              <p class="ic-person-text">
+                Expert inom estetiska injektionsbehandlingar med års erfarenhet. Specialiserad på att leverera naturliga resultat med Botox och fillers som förstärker din naturliga skönhet.
+              </p>
+              <ul class="ic-person-creds">
+                <li><i class="bi bi-award" aria-hidden="true"></i>Legitimerad sjuksköterska</li>
+                <li><i class="bi bi-star" aria-hidden="true"></i>5+ års expertis</li>
+              </ul>
+              <div class="ic-person-cta">
+                <p class="ic-person-cta-label" id="boka-label">Boka konsultation</p>
+                <div class="ic-person-cta-row" role="group" aria-labelledby="boka-label">
+                  <a class="ic-btn" href="https://www.bokadirekt.se/places/ideal-clinic-50596" target="_blank" rel="noopener noreferrer">Västerås</a>
+                  <a class="ic-btn" href="https://www.bokadirekt.se/places/ideal-clinic-stockholm-132696" target="_blank" rel="noopener noreferrer">Stockholm</a>
                 </div>
               </div>
             </div>
-
-            <div class="team-card" data-reveal>
-              <div class="team-image">
-                <img src="images/WuodNyaste.jpg" alt="Wuod - Hudterapeut">
-              </div>
-              <div class="team-info">
-                <h3 class="team-name">Wuod</h3>
-                <p class="team-title">Hudterapeut</p>
-                <p class="team-description">
-                  En begåvad hudterapeut med passion för att vårda och förbättra hudens hälsa. Specialiserad på att skapa personliga behandlingar som ger strålande hud med naturlig lyster.
-                </p>
-                <div class="team-credentials">
-                  <div class="credential">
-                    <i class="bi bi-heart"></i>
-                    <span>Certifierad hudterapeut</span>
-                  </div>
-                  <div class="credential">
-                    <i class="bi bi-stars"></i>
-                    <span>Personlig omsorg</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          </article>
         </div>
       </section>
 
@@ -103,7 +85,7 @@
            data-reviews-variant="about"
            data-reviews-eyebrow="Omdömen"
            data-reviews-heading="Vad våra <em>kunder</em> säger"
-           data-reviews-lede="Samma kliniker, samma team — här är fler röster från Västerås och Stockholm."></div>
+           data-reviews-lede="Samma team, samma omsorg — här är fler röster från våra kunder."></div>
 
       <div id="site-footer"></div>
 

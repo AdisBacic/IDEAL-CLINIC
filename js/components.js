@@ -221,22 +221,27 @@ function renderContact() {
 
   if (variant === 'kontakt') {
     el.innerHTML =
-      '<ul class="list-group">' +
+      '<ul class="ic-contact-list">' +
         LOCATIONS.map(function (l) {
-          return '<li class="list-group-item">' +
-                   '<span class="fw-bold">' + l.city + ':</span> ' +
-                   '<a class="ic-address-link" href="' + mapsLink(l) + '"' +
-                   ' target="_blank" rel="noopener noreferrer"' +
-                   ' title="Öppna i Google Maps">' +
-                     l.street + ', ' + l.postal +
-                     '<i class="bi bi-box-arrow-up-right"></i>' +
-                   '</a>' +
+          return '<li>' +
+                   '<i class="bi bi-geo-alt" aria-hidden="true"></i>' +
+                   '<div>' +
+                     '<span class="ic-contact-label">' + l.city + '</span>' +
+                     '<a class="ic-address-link" href="' + mapsLink(l) + '"' +
+                     ' target="_blank" rel="noopener noreferrer"' +
+                     ' title="Öppna i Google Maps">' +
+                       l.street + ', ' + l.postal +
+                       '<i class="bi bi-box-arrow-up-right"></i>' +
+                     '</a>' +
+                   '</div>' +
                  '</li>';
         }).join('') +
-        '<li class="list-group-item"><span class="fw-bold">Telefon:</span> ' +
-          '<a href="' + tel + '">' + phone + '</a></li>' +
-        '<li class="list-group-item"><span class="fw-bold">Email:</span> ' +
-          '<a href="mailto:' + mail + '">' + mail + '</a></li>' +
+        '<li><i class="bi bi-telephone" aria-hidden="true"></i><div>' +
+          '<span class="ic-contact-label">Telefon</span><a href="' + tel + '">' + phone + '</a>' +
+        '</div></li>' +
+        '<li><i class="bi bi-envelope" aria-hidden="true"></i><div>' +
+          '<span class="ic-contact-label">E-post</span><a href="mailto:' + mail + '">' + mail + '</a>' +
+        '</div></li>' +
       '</ul>';
     return;
   }
@@ -316,18 +321,6 @@ const REVIEWS = [
     stars: 5,
   },
   {
-    text: 'Woud är grym! Alltid nöjd efter mina behandlingar hos henne. Ni kan känna er trygg hos henne',
-    author: 'Hamida H.',
-    clinic: 'Stockholm',
-    stars: 5,
-  },
-  {
-    text: 'Kanonbra bemötande av Wuod, alltid så trevlig! Jag är väldigt nöjd med mina behandlingar!',
-    author: 'Issis M.',
-    clinic: 'Stockholm',
-    stars: 5,
-  },
-  {
     text: 'Proffsig! Känner mig alltid trygg med att få bästa resultat hos Elias.',
     author: 'Sandra R.',
     clinic: 'Västerås',
@@ -344,8 +337,8 @@ const REVIEWS = [
 // Each surface leads with a different review so the two pages do not read
 // as a copy of one another.
 const REVIEW_ORDER = {
-  home:  [0, 1, 2, 3, 4, 5],
-  about: [4, 2, 5, 0, 3, 1],
+  home:  [0, 1, 2, 3],
+  about: [2, 3, 0, 1],
 };
 
 function starsMarkup(n) {
