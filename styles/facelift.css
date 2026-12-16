@@ -580,6 +580,9 @@ footer { background: var(--ic-navy-deep); }
   color: #fff;
 }
 .footer-copy { font-size: .8rem; color: rgba(255,255,255,.55); }
+/* Who built the site: the same quiet tone as the line it sits in. */
+.footer-copy a { color: inherit; text-decoration: underline; text-underline-offset: .2em; }
+.footer-copy a:hover { color: #fff; }
 
 /* ── Mobile drawer: keep the close button readable ────────────────────── */
 /* Legacy paints the X with --text-dark, which is invisible against the dark

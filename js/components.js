@@ -434,7 +434,7 @@ function renderFooter() {
     <footer>
       <div class="footer-inner">
         <span class="footer-brand">IDEAL CLINIC</span>
-        <span class="footer-copy">&copy; ${year} Ideal Clinic. All rights reserved.</span>
+        <span class="footer-copy">&copy; ${year} Ideal Clinic. All rights reserved. Webbplats av <a href="https://inat.dev/" rel="noopener">inat.dev</a>.</span>
       </div>
     </footer>`;
 }
